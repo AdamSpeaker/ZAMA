@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ZAMA Snake</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,sans-serif;color:#e8f4ff;user-select:none;touch-action:none;
+background:radial-gradient(120% 80% at 50% 100%,#123a2e 0%,#08161a 55%,#03080c 100%)}
+#wrap{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#hud{display:flex;gap:8px;z-index:5;align-items:stretch}
+#hud>div{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.03));
+border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+border-radius:16px;padding:6px 12px;text-align:center;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.3);min-width:68px}
+#hud span{display:block;font-size:9px;color:#8fb8b0;letter-spacing:.08em}
+#hud b{font-size:19px;font-weight:700;color:#fff}
+#logo{font-size:12px;font-weight:800;letter-spacing:.3em;padding:6px 12px;border-radius:16px;
+background:linear-gradient(145deg,rgba(125,255,176,.14),rgba(255,217,119,.14));
+border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+color:transparent;background-clip:padding-box;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#logo::before{content:'ZAMA';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+background:linear-gradient(90deg,#7dffb0,#ffd977,#8fd0ff,#7dffb0);background-size:200% 100%;
+-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
+#board{position:relative;border-radius:24px;background:rgba(6,20,18,.6);
+border:1px solid rgba(120,255,200,.18);
+box-shadow:0 0 40px rgba(60,200,160,.15),inset 0 0 40px rgba(0,0,0,.5);
+-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overflow:hidden}
+#board canvas{display:block;width:100%;height:100%}
+#info{font-size:12px;color:#9fc4bc;text-align:center;min-height:18px}
+#overlay{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+padding:28px;line-height:1.6;background:rgba(4,12,14,.85);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:24px}
+#overlay h2{font-size:26px;margin:0 0 4px;background:linear-gradient(90deg,#7dffb0,#ffd977);-webkit-background-clip:text;background-clip:text;color:transparent}
+#overlay .sub{font-size:11px;letter-spacing:.3em;color:#8fb8b0;margin-bottom:8px}
+#overlay button{margin-top:14px;padding:13px 46px;border-radius:28px;font-weight:700;color:#062018;
+background:linear-gradient(145deg,#7dffb0,#3fbf8a);border:1px solid rgba(255,255,255,.5);
+box-shadow:0 0 24px rgba(80,220,170,.5),inset 0 1px 2px rgba(255,255,255,.7);font-size:15px}
+#overlay button:active{transform:scale(.96)}
+#mute{position:absolute;top:12px;right:12px;z-index:15;width:40px;height:40px;border-radius:50%;font-size:16px;
+background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.2);
+-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#e8f4ff}
+#pauseBtn{position:absolute;top:12px;left:12px;z-index:15;width:40px;height:40px;border-radius:50%;font-size:16px;
+background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.2);
+-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#e8f4ff}
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="hud">
+<div><span>ОЧКИ</span><b id="score">0</b></div>
+<div id="logo"></div>
+<div><span>РЕКОРД</span><b id="best">0</b></div>
+</div>
+<div id="board"><canvas id="cv"></canvas></div>
+<div id="info">Свайп или стрелки — поворот. Ешь точки, не врезайся.</div>
+<div id="overlay">
+<div class="sub">ZAMA</div>
+<h2 id="ovTitle">ZAMA Snake</h2>
+<p id="ovText">Ешь светящиеся точки, расти, не врезайся в себя и в стены.<br>Скорость растёт с каждой точкой.</p>
+<button id="play">Играть</button>
+</div>
+<button id="mute" aria-label="Звук">🔇</button>
+<button id="pauseBtn" aria-label="Пауза">⏸</button>
+</div>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const $ = id => document.getElementById(id);
+
+const COLS = 17, ROWS = 17;
+const boardEl = $('board'), cv = $('cv'), ctx = cv.getContext('2d');
+let CELL = 20;
+
+let snake, dir, nextDir, food, score, best, running, paused, speed, lastTick, raf;
+let particles = [], floaters = [];
+let muted = true, ac = null;
+
+try { best = +localStorage.getItem('zamaSnake') || 0; } catch (e) {}
+$('best').textContent = best;
+
+function resize() {
+  const maxW = Math.min(window.innerWidth - 32, 440);
+  const maxH = window.innerHeight - 190;
+  const size = Math.max(220, Math.min(maxW, maxH));
+  boardEl.style.width = size + 'px';
+  boardEl.style.height = size + 'px';
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = size * dpr;
+  cv.height = size * dpr;
+  cv.style.width = size + 'px';
+  cv.style.height = size + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  CELL = size / COLS;
+}
+window.addEventListener('resize', resize);
+
+function initAudio() {
+  if (!ac) {
+    const A = window.AudioContext || window.webkitAudioContext;
+    if (A) ac = new A();
+  }
+  if (ac && ac.state === 'suspended') ac.resume();
+}
+
+function beep(freq, dur, type, vol) {
+  if (muted || !ac) return;
+  const t = ac.currentTime;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(vol || 0.12, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + (dur || 0.12));
+  o.connect(g).connect(ac.destination);
+  o.start(t); o.stop(t + (dur || 0.12));
+}
+
+function sfxEat() {
+  beep(660, 0.08, 'triangle', 0.14);
+  setTimeout(() => beep(990, 0.1, 'triangle', 0.12), 50);
+}
+function sfxTurn() {
+  beep(320, 0.04, 'square', 0.05);
+}
+function sfxDie() {
+  beep(220, 0.18, 'sawtooth', 0.14);
+  setTimeout(() => beep(140, 0.3, 'sawtooth', 0.14), 120);
+}
+function sfxRecord() {
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.14, 'triangle', 0.14), i * 90));
+}
+
+function reset() {
+  snake = [{x:8,y:8},{x:7,y:8},{x:6,y:8}];
+  dir = {x:1,y:0}; nextDir = {x:1,y:0};
+  score = 0; speed = 140; lastTick = 0;
+  particles = []; floaters = [];
+  placeFood();
+  updateHud();
+}
+
+function placeFood() {
+  const free = [];
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    if (!snake.some(s => s.x === x && s.y === y)) free.push({x,y});
+  }
+  food = free[Math.floor(Math.random() * free.length)] || {x:0,y:0};
+}
+
+function updateHud() {
+  $('score').textContent = score;
+  $('best').textContent = best;
+}
+
+function step() {
+  dir = nextDir;
+  const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+  if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) return die();
+  if (snake.some((s, i) => i < snake.length - 1 && s.x === head.x && s.y === head.y)) return die();
+  snake.unshift(head);
+  if (head.x === food.x && head.y === food.y) {
+    score += 10;
+    speed = Math.max(55, speed - 4);
+    burst(food.x, food.y);
+    floaters.push({ x: (food.x + 0.5) * CELL, y: (food.y + 0.5) * CELL, text: '+10', life: 1 });
+    sfxEat();
+    if (tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred) tg.HapticFeedback.impactOccurred('light');
+    const wasBest = score > best;
+    if (wasBest) {
+      best = score;
+      try { localStorage.setItem('zamaSnake', best); } catch (e) {}
+      sfxRecord();
+      confetti();
+    }
+    placeFood();
+  } else {
+    snake.pop();
+  }
+  updateHud();
+}
+
+function burst(gx, gy) {
+  const cx = (gx + 0.5) * CELL, cy = (gy + 0.5) * CELL;
+  for (let i = 0; i < 14; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 0.6 + Math.random() * 1.8;
+    particles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color: i % 2 ? '#7dffb0' : '#ffd977' });
+  }
+}
+
+function confetti() {
+  for (let i = 0; i < 30; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 1 + Math.random() * 3;
+    particles.push({
+      x: COLS * CELL / 2, y: ROWS * CELL / 2,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      life: 1.4, color: ['#7dffb0','#ffd977','#8fd0ff','#ff9ad0'][i % 4]
+    });
+  }
+}
+
+function die() {
+  running = false;
+  paused = false;
+  sfxDie();
+  if (tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred) tg.HapticFeedback.notificationOccurred('error');
+  $('ovTitle').textContent = 'Игра окончена';
+  $('ovText').innerHTML = 'Очки: <b>' + score + '</b><br>Рекорд: ' + best + '<br>Длина: ' + snake.length;
+  $('play').textContent = 'Ещё раз';
+  $('overlay').style.display = 'flex';
+}
+
+function draw() {
+  const W = COLS * CELL;
+  ctx.clearRect(0, 0, W, W);
+
+  ctx.strokeStyle = 'rgba(120,255,200,.06)';
+  ctx.lineWidth = 1;
+  for (let i = 1; i < COLS; i++) {
+    ctx.beginPath(); ctx.moveTo(i * CELL, 0); ctx.lineTo(i * CELL, W); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i * CELL); ctx.lineTo(W, i * CELL); ctx.stroke();
+  }
+
+  const fx = (food.x + 0.5) * CELL, fy = (food.y + 0.5) * CELL;
+  const pulse = 1 + Math.sin(performance.now() / 200) * 0.15;
+  ctx.save();
+  ctx.shadowColor = '#ffd977'; ctx.shadowBlur = 18;
+  ctx.fillStyle = '#ffd977';
+  ctx.beginPath(); ctx.arc(fx, fy, CELL * 0.32 * pulse, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#fff8e0';
+  ctx.beginPath(); ctx.arc(fx, fy, CELL * 0.14, 0, Math.PI * 2); ctx.fill();
+
+  for (let i = snake.length - 1; i >= 0; i--) {
+    const s = snake[i];
+    const x = s.x * CELL + CELL * 0.1, y = s.y * CELL + CELL * 0.1, sz = CELL * 0.8;
+    const t = i / Math.max(snake.length - 1, 1);
+    const r = Math.round(125 - t * 40), g = Math.round(255 - t * 60), b = Math.round(176 - t * 40);
+    ctx.save();
+    if (i === 0) { ctx.shadowColor = '#7dffb0'; ctx.shadowBlur = 20; }
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    roundRect(x, y, sz, sz, CELL * 0.22);
+    ctx.fill();
+    ctx.restore();
+    if (i === 0) {
+      ctx.fillStyle = '#062018';
+      const ex = (dir.x + 1) * sz * 0.12, ey = (dir.y + 1) * sz * 0.12;
+      ctx.beginPath(); ctx.arc(x + sz * 0.35 + ex, y + sz * 0.35 + ey, sz * 0.09, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + sz * 0.65 + ex, y + sz * 0.35 + ey, sz * 0.09, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy; p.vx *= 0.94; p.vy *= 0.94; p.life -= 0.035;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 3 * p.life + 1, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  for (let i = floaters.length - 1; i >= 0; i--) {
+    const f = floaters[i];
+    f.y -= 0.6; f.life -= 0.025;
+    if (f.life <= 0) { floaters.splice(i, 1); continue; }
+    ctx.globalAlpha = Math.max(0, f.life);
+    ctx.fillStyle = '#ffd977';
+    ctx.font = 'bold ' + Math.round(CELL * 0.6) + 'px system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(f.text, f.x, f.y);
+    ctx.globalAlpha = 1;
+  }
+}
+
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function loop(now) {
+  if (!running || paused) { draw(); raf = requestAnimationFrame(loop); return; }
+  if (now - lastTick >= speed) {
+    lastTick = now;
+    step();
+  }
+  draw();
+  raf = requestAnimationFrame(loop);
+}
+
+function turn(nx, ny) {
+  if (nx === -dir.x && ny === -dir.y) return;
+  if (nx === nextDir.x && ny === nextDir.y) return;
+  nextDir = {x:nx, y:ny};
+  sfxTurn();
+}
+
+window.addEventListener('keydown', e => {
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+  if (e.key === 'ArrowUp' || e.key === 'w') turn(0, -1);
+  else if (e.key === 'ArrowDown' || e.key === 's') turn(0, 1);
+  else if (e.key === 'ArrowLeft' || e.key === 'a') turn(-1, 0);
+  else if (e.key === 'ArrowRight' || e.key === 'd') turn(1, 0);
+  else if (e.key === ' ') { if (!running) startGame(); else togglePause(); }
+  else if (e.key === 'p' || e.key === 'P') togglePause();
+});
+
+let touchStart = null;
+boardEl.addEventListener('touchstart', e => {
+  const t = e.touches[0];
+  touchStart = { x: t.clientX, y: t.clientY };
+}, { passive: true });
+boardEl.addEventListener('touchend', e => {
+  if (!touchStart) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y;
+  if (Math.hypot(dx, dy) < 24) return;
+  if (Math.abs(dx) > Math.abs(dy)) turn(dx > 0 ? 1 : -1, 0);
+  else turn(0, dy > 0 ? 1 : -1);
+  touchStart = null;
+}, { passive: true });
+boardEl.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+
+function togglePause() {
+  if (!running) return;
+  paused = !paused;
+  $('pauseBtn').textContent = paused ? '▶' : '⏸';
+  $('info').textContent = paused ? 'Пауза. Нажми ▶ чтобы продолжить.' : 'Свайп или стрелки — поворот. Ешь точки, не врезайся.';
+}
+
+function startGame() {
+  initAudio();
+  resize();
+  reset();
+  running = true;
+  paused = false;
+  $('pauseBtn').textContent = '⏸';
+  $('overlay').style.display = 'none';
+  $('info').textContent = 'Свайп или стрелки — поворот. Ешь точки, не врезайся.';
+  lastTick = performance.now();
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(loop);
+}
+
+$('play').onclick = startGame;
+$('mute').onclick = () => {
+  muted = !muted;
+  $('mute').textContent = muted ? '🔇' : '🔊';
+  if (!muted) { initAudio(); beep(880, 0.1, 'triangle', 0.12); }
+};
+$('pauseBtn').onclick = togglePause;
+
+resize();
+reset();
+draw();
+$('overlay').style.display = 'flex';
+</script>
+</body>
+</html>
