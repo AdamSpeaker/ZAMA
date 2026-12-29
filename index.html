@@ -41,9 +41,18 @@ background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04));b
 background:linear-gradient(145deg,rgba(125,255,176,.25),rgba(255,217,119,.25));border:1px solid rgba(255,255,255,.35);color:#fff;pointer-events:none;opacity:0;text-shadow:0 2px 6px rgba(0,0,0,.6)}
 #toast.show{animation:toast .9s}
 @keyframes toast{0%{transform:translate(-50%,-50%) scale(.5);opacity:0}20%{transform:translate(-50%,-50%) scale(1.1);opacity:1}80%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.2);opacity:0}}
+#scene{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#board{background:#10261f;border-color:#c9955f}
+#hud>div,#hud #logo,#mute,#pauseBtn{background:rgba(20,22,42,.75)}
+#info{color:#fff;background:rgba(20,22,42,.7);padding:4px 10px;border-radius:10px;max-width:92%}
+#quiz{position:absolute;inset:0;z-index:14;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(8,12,24,.94)}
+#qInput{font-size:26px;font-weight:700;min-height:36px}
+#keys{display:grid;grid-template-columns:repeat(3,76px);gap:8px}
+#keys button{height:54px;border:none;border-radius:14px;font-size:22px;background:#2a3350;color:#fff}
 </style>
 </head>
 <body>
+<svg id="scene" viewBox="0 0 390 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 <div id="wrap">
 <div id="hud">
 <div><span>ОЧКИ</span><b id="score">0</b></div>
@@ -61,13 +70,14 @@ background:linear-gradient(145deg,rgba(125,255,176,.25),rgba(255,217,119,.25));b
 </div>
 <button id="mute" aria-label="Звук">🔊</button>
 <button id="pauseBtn" aria-label="Пауза">⏸</button>
+<div id="quiz"><p id="qTitle"></p><h2 id="qText"></h2><div id="qInput"></div><div id="keys"></div></div>
 <div id="toast"></div>
 </div>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); }
 const $ = id => document.getElementById(id);
-const COLS = 17, ROWS = 17, LEVEL_STEP = 500, MAX_LEVEL = 5;
+const COLS = 17, ROWS = 17, LEVEL_STEP = 500, MAX_LEVEL = 10;
 const HINT = 'Свайп или стрелки — поворот. Ешь финики, не врезайся в блоки.';
 const boardEl = $('board'), cv = $('cv'), ctx = cv.getContext('2d');
 let CELL = 20;
@@ -118,7 +128,8 @@ function haptic(kind) {
 const idxOf = (x, y) => y * COLS + x;
 const rnd = n => Math.floor(Math.random() * n);
 
-function genWalls(lvl) {
+function genWalls(level) {
+  const lvl = (level - 1) % 5 + 1;
   walls = new Set();
   const W = COLS, H = ROWS;
   const add = (x, y) => { if (x > 0 && x < W - 1 && y > 0 && y < H - 1) walls.add(idxOf(x, y)); };
@@ -138,6 +149,7 @@ function genWalls(lvl) {
     for (let i = 0; i < 14; i++) add(2 + rnd(W - 4), 2 + rnd(H - 4));
     for (let a = 0; a < 8; a++) add(Math.round(8 + Math.cos(a / 4 * Math.PI) * 3), Math.round(8 + Math.sin(a / 4 * Math.PI) * 3));
   }
+  if (level > 5) for (let i = 0; i < level - 3; i++) add(2 + rnd(W - 4), 2 + rnd(H - 4));
 }
 
 // Ставит змейку без разрывов: голова в центре, хвост уходит влево и вниз «зигзагом».
@@ -172,14 +184,17 @@ function placeWater() {
   if (Math.random() <= 0.25) water = findFreeCell();
 }
 // миллисекунд на один шаг: чем больше, тем медленнее
-const speedForLevel = lvl => [220, 185, 155, 130, 105][lvl - 1];
+const speedForLevel = lvl => [220, 200, 182, 166, 152, 140, 130, 120, 112, 105][lvl - 1];
 
 function reset() {
   score = 0; level = 1; speed = speedForLevel(1); lastTick = 0;
   recordToBeat = best; recordShown = false;
+  dates = 0; quizDue = false; quizOpen = false;
+  $('quiz').style.display = 'none';
   particles = []; floaters = [];
   food = null; water = null; waterCooldown = 0; levelPaused = false;
   genWalls(level);
+  drawScene(level);
   spawnSnake(3);
   placeFood(); placeWater();
   updateHud();
@@ -220,6 +235,7 @@ function step() {
   let grew = false;
   if (same(food, head)) {
     reward(food, 10, '#ffd977'); sfxEat(); checkRecord();
+    if (++dates % 10 === 0) quizDue = true;
     placeFood(); placeWater();
   } else if (same(water, head)) {
     reward(water, 30, '#8fd0ff'); sfxWater(); checkRecord();
@@ -234,17 +250,19 @@ function step() {
     level = newLevel;
     speed = speedForLevel(level);
     genWalls(level);
+    drawScene(level);
     food = null; water = null; waterCooldown = 0;
     spawnSnake(snake.length);
     placeFood(); placeWater();
     sfxLevel(); haptic('success');
     levelPaused = true;
     $('lvTitle').textContent = 'Уровень ' + level;
-    $('lvText').innerHTML = 'Новая карта. Скорость выросла.<br>Длина змейки сохранена: <b>' + snake.length + '</b>';
+    $('lvText').innerHTML = SCENES[level - 1][0] + '. Скорость выросла.<br>Длина змейки сохранена: <b>' + snake.length + '</b>';
     $('lvContinue').textContent = 'Продолжить';
     $('levelOverlay').style.display = 'flex';
   }
   updateHud();
+  if (quizDue && !levelPaused) openQuiz();
 }
 
 function die() {
@@ -292,7 +310,7 @@ function line(...p) {
 }
 
 function drawWall(x, y, lvl) {
-  const st = WALL_STYLES[lvl] || WALL_STYLES[1];
+  const st = WALL_STYLES[(lvl - 1) % 5 + 1];
   const pad = CELL * 0.06, w = CELL - pad * 2, rx = x + pad, ry = y + pad, r = CELL * 0.2;
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
@@ -404,6 +422,13 @@ function turn(nx, ny) {
 const KEYS = { ArrowUp:[0,-1], w:[0,-1], ArrowDown:[0,1], s:[0,1], ArrowLeft:[-1,0], a:[-1,0], ArrowRight:[1,0], d:[1,0] };
 window.addEventListener('keydown', e => {
   if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault();
+  if (quizOpen) {
+    e.preventDefault();
+    if (/^[0-9]$/.test(e.key)) pressKey(e.key);
+    else if (e.key === 'Backspace') pressKey('⌫');
+    else if (e.key === 'Enter') pressKey('OK');
+    return;
+  }
   if (levelPaused) { if (e.key === 'Enter' || e.key === ' ') $('lvContinue').click(); return; }
   if (KEYS[e.key]) turn(...KEYS[e.key]);
   else if (e.key === ' ') { if (!running) startGame(); else togglePause(); }
@@ -433,6 +458,7 @@ function continueLevel() {
   $('levelOverlay').style.display = 'none';
   lastTick = performance.now();
   $('info').textContent = 'Уровень ' + level + '. Удачи!';
+  if (quizDue) openQuiz();
 }
 function startGame() {
   initAudio();
@@ -447,6 +473,102 @@ function startGame() {
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(loop);
 }
+
+// ---------- фоны: свой на каждый уровень, всё неподвижное ----------
+const SCENES = [
+  ['Оазис на закате','#141c3a','#b0675a','#9a6a4a','#5e3b2c','palm','#1f4a39'],
+  ['Ночная пустыня','#050a1c','#283a66','#3d4466','#222844','palm','#14283a'],
+  ['Зелёный луг','#3f7fb5','#b9dce8','#5f9a52','#3d6e39','tree','#2f6b3a'],
+  ['Горы','#26416b','#a9c3d9','#5d7287','#33475a','peak','#8796a8'],
+  ['Морской берег','#2b6f9e','#f0c99a','#2d7f95','#c9a36b','palm','#24634a'],
+  ['Осенний лес','#4a3550','#e0a060','#8a5a30','#54351f','tree','#c4642a'],
+  ['Снежная долина','#2c4666','#c4d8e8','#dbe7f0','#aebfd0','pine','#2f5a55'],
+  ['Сосновый бор','#10282e','#5f8f85','#2f5a45','#1b3a2c','pine','#143b30'],
+  ['Красный каньон','#3a2448','#e0805a','#a84e35','#6e2f24','peak','#8c3d2c'],
+  ['Звёздное небо','#02030d','#1c1450','#241c4a','#120e28','peak','#3a2f6e']
+];
+function drawScene(n) {
+  const [, top, low, hill, ground, kind, accent] = SCENES[n - 1];
+  const prop = (x, y, k) => {
+    let p = '';
+    if (kind === 'palm') p = '<path d="M-6 0Q4-70 16-138L26-136Q16-68 9 0Z" fill="#3b2a24"/>' +
+      [[-78,6],[-62,-34],[-20,-56],[30,-54],[70,-30],[80,12]].map(([a,b]) => `<path d="M20-138Q${20+a*.5} ${-172+b} ${20+a} ${-124+b}Q${20+a*.45} ${-144+b} 20-130Z" fill="${accent}"/>`).join('');
+    if (kind === 'tree') p = `<rect x="-5" y="-60" width="10" height="60" fill="#4a3326"/><g fill="${accent}"><circle cy="-92" r="38"/><circle cx="-24" cy="-68" r="26"/><circle cx="26" cy="-70" r="28"/></g>`;
+    if (kind === 'pine') p = `<rect x="-4" y="-22" width="8" height="22" fill="#3b2a24"/><path d="M0-150L30-95H16L42-55H22L48-18H-48L-22-55H-42L-16-95H-30Z" fill="${accent}"/>`;
+    if (kind === 'peak') p = `<path d="M-95 0L0-150L95 0Z" fill="${accent}"/><path d="M-22-115L0-150L22-115L8-122L-4-110Z" fill="#fff" opacity=".5"/>`;
+    return `<g transform="translate(${x} ${y}) scale(${k})">${p}</g>`;
+  };
+  let stars = '';
+  if (n === 1 || n === 2 || n === 10) for (let i = 0; i < 34; i++) stars += `<circle cx="${(i * 137) % 385}" cy="${(i * 71) % 260}" r="${i % 3 ? 1 : 1.5}"/>`;
+  $('scene').innerHTML = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset=".85" stop-color="${low}"/></linearGradient></defs>
+<rect width="390" height="760" fill="url(#sky)"/><g fill="#fff" opacity=".6">${stars}</g>
+<path d="M0 640Q90 580 200 630T390 605V760H0Z" fill="${hill}"/>${prop(48,716,.95)}${prop(338,706,.8)}${prop(292,742,.5)}
+<path d="M0 726Q90 690 200 732T390 718V760H0Z" fill="${ground}"/>`;
+}
+
+// ---------- пример после каждого 10-го финика ----------
+let dates = 0, quizDue = false, quizOpen = false, typed = '', answer = 0, locked = false;
+let lastKind = -1;
+function makeExample() {
+  const r = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+  const kinds = [
+    () => { const a = r(6, 9), b = r(6, 12); return [`${a} × ${b}`, a * b]; },
+    () => { const c = r(3, 9), d = r(2, 5), e = r(2, 5), q = d * e + r(2, 9); return [`${q * c} : ${c} − (${d} × ${e})`, q - d * e]; },
+    () => { const a = r(4, 9), b = r(4, 9), c = r(11, 49); return [`${a} × ${b} + ${c}`, a * b + c]; },
+    () => { const a = r(6, 9), b = r(6, 9), c = r(7, 29); return [`${a} × ${b} − ${c}`, a * b - c]; },
+    () => { const a = r(5, 18), b = r(5, 18), c = r(3, 7); return [`(${a} + ${b}) × ${c}`, (a + b) * c]; },
+    () => { const c = r(3, 9), q = r(4, 12), d = r(3, 8), e = r(3, 8); return [`${q * c} : ${c} + ${d} × ${e}`, q + d * e]; },
+    () => { const b = r(6, 19), a = b + r(4, 12), c = r(3, 8); return [`(${a} − ${b}) × ${c}`, (a - b) * c]; },
+    () => { const a = r(20, 60), b = r(3, 9), c = r(3, 9), d = r(5, 19); return [`${a} + ${b} × ${c} − ${d}`, a + b * c - d]; },
+    () => { const d = r(3, 9), b = r(4, 15), q = r(4, 12); return [`${d * q} : (${b + d} − ${b})`, q]; }
+  ];
+  let k;
+  do k = r(0, kinds.length - 1); while (k === lastKind);
+  lastKind = k;
+  const [text, result] = kinds[k]();
+  return { text, result };
+}
+function openQuiz() {
+  quizDue = false; quizOpen = true; levelPaused = true; locked = false; typed = '';
+  const ex = makeExample();
+  answer = ex.result;
+  $('qTitle').textContent = 'Съедено фиников: ' + dates;
+  $('qText').textContent = ex.text + ' = ?';
+  $('qInput').textContent = '…';
+  $('quiz').style.display = 'flex';
+}
+function pressKey(k) {
+  if (!quizOpen || locked) return;
+  if (k === '⌫') typed = typed.slice(0, -1);
+  else if (k === 'OK') return checkAnswer();
+  else if (typed.length < 4) typed += k;
+  $('qInput').textContent = typed || '…';
+}
+function checkAnswer() {
+  if (!typed) return;
+  if (+typed === answer) {
+    locked = true;
+    $('qInput').textContent = 'Правильно!';
+    sfxRecord();
+    setTimeout(() => {
+      quizOpen = false; levelPaused = false;
+      $('quiz').style.display = 'none';
+      lastTick = performance.now();
+      if (document.hidden) togglePause();
+    }, 900);
+  } else {
+    quizOpen = false;
+    $('quiz').style.display = 'none';
+    die();
+    $('lvText').innerHTML = `Неправильный ответ.<br>Верно: <b>${answer}</b><br>Очки: <b>${score}</b> · Уровень: <b>${level}</b>`;
+  }
+}
+['1','2','3','4','5','6','7','8','9','⌫','0','OK'].forEach(k => {
+  const b = document.createElement('button');
+  b.textContent = k;
+  b.onclick = () => pressKey(k);
+  $('keys').appendChild(b);
+});
 
 $('play').onclick = startGame;
 $('lvContinue').onclick = () => { if (running) continueLevel(); else startGame(); };
