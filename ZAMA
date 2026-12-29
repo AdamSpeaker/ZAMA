@@ -11,39 +11,36 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,sans-serif;
 background:radial-gradient(120% 80% at 50% 100%,#123a2e 0%,#08161a 55%,#03080c 100%)}
 #wrap{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 #hud{display:flex;gap:8px;z-index:5;align-items:stretch}
-#hud>div{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.03));
-border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-border-radius:16px;padding:6px 12px;text-align:center;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.3);min-width:68px}
+#hud>div,#logo{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:16px;padding:6px 12px;text-align:center}
+#hud>div{box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.3);min-width:68px}
 #hud span{display:block;font-size:9px;color:#8fb8b0;letter-spacing:.08em}
 #hud b{font-size:19px;font-weight:700;color:#fff}
-#logo{font-size:12px;font-weight:800;letter-spacing:.3em;padding:6px 12px;border-radius:16px;
-background:linear-gradient(145deg,rgba(125,255,176,.14),rgba(255,217,119,.14));
-border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-color:transparent;background-clip:padding-box;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#hud #logo{font-size:12px;font-weight:800;letter-spacing:.3em;color:transparent;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;min-width:76px}
 #logo::before{content:'ZAMA';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
 background:linear-gradient(90deg,#7dffb0,#ffd977,#8fd0ff,#7dffb0);background-size:200% 100%;
 -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite}
 @keyframes shine{to{background-position:200% 0}}
-#board{position:relative;border-radius:24px;background:rgba(6,20,18,.6);
-border:1px solid rgba(120,255,200,.18);
-box-shadow:0 0 40px rgba(60,200,160,.15),inset 0 0 40px rgba(0,0,0,.5);
--webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overflow:hidden}
+#board{position:relative;border-radius:24px;background:rgba(6,20,18,.6);border:1px solid rgba(120,255,200,.18);
+box-shadow:0 0 40px rgba(60,200,160,.15),inset 0 0 40px rgba(0,0,0,.5);overflow:hidden}
 #board canvas{display:block;width:100%;height:100%}
 #info{font-size:12px;color:#9fc4bc;text-align:center;min-height:18px}
-#overlay{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+#overlay,#levelOverlay{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
 padding:28px;line-height:1.6;background:rgba(4,12,14,.85);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:24px}
-#overlay h2{font-size:26px;margin:0 0 4px;background:linear-gradient(90deg,#7dffb0,#ffd977);-webkit-background-clip:text;background-clip:text;color:transparent}
-#overlay .sub{font-size:11px;letter-spacing:.3em;color:#8fb8b0;margin-bottom:8px}
-#overlay button{margin-top:14px;padding:13px 46px;border-radius:28px;font-weight:700;color:#062018;
+#levelOverlay{z-index:11;display:none}
+h2{font-size:30px;margin:0;background:linear-gradient(90deg,#7dffb0,#ffd977);-webkit-background-clip:text;background-clip:text;color:transparent}
+p{margin:4px 0}
+#overlay button,#levelOverlay button{margin-top:20px;padding:14px 52px;border-radius:28px;font-weight:700;color:#062018;
 background:linear-gradient(145deg,#7dffb0,#3fbf8a);border:1px solid rgba(255,255,255,.5);
-box-shadow:0 0 24px rgba(80,220,170,.5),inset 0 1px 2px rgba(255,255,255,.7);font-size:15px}
-#overlay button:active{transform:scale(.96)}
-#mute{position:absolute;top:12px;right:12px;z-index:15;width:40px;height:40px;border-radius:50%;font-size:16px;
-background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.2);
--webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#e8f4ff}
-#pauseBtn{position:absolute;top:12px;left:12px;z-index:15;width:40px;height:40px;border-radius:50%;font-size:16px;
-background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.2);
--webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#e8f4ff}
+box-shadow:0 0 24px rgba(80,220,170,.5),inset 0 1px 2px rgba(255,255,255,.7);font-size:16px}
+button:active{transform:scale(.96)}
+#mute,#pauseBtn{position:absolute;top:12px;z-index:15;width:40px;height:40px;border-radius:50%;font-size:16px;
+background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.2);color:#e8f4ff}
+#mute{right:12px}
+#pauseBtn{left:12px}
+#toast{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);z-index:12;padding:16px 28px;border-radius:20px;font-weight:700;font-size:18px;text-align:center;white-space:nowrap;
+background:linear-gradient(145deg,rgba(125,255,176,.25),rgba(255,217,119,.25));border:1px solid rgba(255,255,255,.35);color:#fff;pointer-events:none;opacity:0;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+#toast.show{animation:toast .9s}
+@keyframes toast{0%{transform:translate(-50%,-50%) scale(.5);opacity:0}20%{transform:translate(-50%,-50%) scale(1.1);opacity:1}80%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.2);opacity:0}}
 </style>
 </head>
 <body>
@@ -51,229 +48,232 @@ background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04));b
 <div id="hud">
 <div><span>ОЧКИ</span><b id="score">0</b></div>
 <div id="logo"></div>
+<div><span>УРОВЕНЬ</span><b id="lvl">1</b></div>
 <div><span>РЕКОРД</span><b id="best">0</b></div>
 </div>
 <div id="board"><canvas id="cv"></canvas></div>
-<div id="info">Свайп или стрелки — поворот. Ешь точки, не врезайся.</div>
-<div id="overlay">
-<div class="sub">ZAMA</div>
-<h2 id="ovTitle">ZAMA Snake</h2>
-<p id="ovText">Ешь светящиеся точки, расти, не врезайся в себя и в стены.<br>Скорость растёт с каждой точкой.</p>
-<button id="play">Играть</button>
+<div id="info">Свайп или стрелки — поворот. Ешь финики, не врезайся в блоки.</div>
+<div id="overlay"><h2>ZAMA Snake</h2><button id="play">Играть</button></div>
+<div id="levelOverlay">
+<h2 id="lvTitle">Уровень 2</h2>
+<p id="lvText"></p>
+<button id="lvContinue">Продолжить</button>
 </div>
-<button id="mute" aria-label="Звук">🔇</button>
+<button id="mute" aria-label="Звук">🔊</button>
 <button id="pauseBtn" aria-label="Пауза">⏸</button>
+<div id="toast"></div>
 </div>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); }
 const $ = id => document.getElementById(id);
-
-const COLS = 17, ROWS = 17;
+const COLS = 17, ROWS = 17, LEVEL_STEP = 500, MAX_LEVEL = 5;
+const HINT = 'Свайп или стрелки — поворот. Ешь финики, не врезайся в блоки.';
 const boardEl = $('board'), cv = $('cv'), ctx = cv.getContext('2d');
 let CELL = 20;
-
-let snake, dir, nextDir, food, score, best, running, paused, speed, lastTick, raf;
-let particles = [], floaters = [];
-let muted = true, ac = null;
-
+let snake, dir, nextDir, food, water, score, level, running, paused, speed, lastTick, raf;
+let best = 0, particles = [], floaters = [], muted = false, ac = null;
+let walls = new Set(), waterCooldown = 0, levelPaused = false;
+let recordToBeat = 0, recordShown = false;
 try { best = +localStorage.getItem('zamaSnake') || 0; } catch (e) {}
-$('best').textContent = best;
 
 function resize() {
-  const maxW = Math.min(window.innerWidth - 32, 440);
-  const maxH = window.innerHeight - 190;
-  const size = Math.max(220, Math.min(maxW, maxH));
-  boardEl.style.width = size + 'px';
-  boardEl.style.height = size + 'px';
+  const size = Math.max(220, Math.min(window.innerWidth - 32, 440, window.innerHeight - 190));
+  boardEl.style.width = boardEl.style.height = size + 'px';
   const dpr = window.devicePixelRatio || 1;
-  cv.width = size * dpr;
-  cv.height = size * dpr;
-  cv.style.width = size + 'px';
-  cv.style.height = size + 'px';
+  cv.width = cv.height = size * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   CELL = size / COLS;
 }
 window.addEventListener('resize', resize);
 
 function initAudio() {
-  if (!ac) {
-    const A = window.AudioContext || window.webkitAudioContext;
-    if (A) ac = new A();
-  }
+  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) ac = new A(); }
   if (ac && ac.state === 'suspended') ac.resume();
 }
-
 function beep(freq, dur, type, vol) {
   if (muted || !ac) return;
-  const t = ac.currentTime;
-  const o = ac.createOscillator(), g = ac.createGain();
-  o.type = type || 'sine';
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type;
   o.frequency.setValueAtTime(freq, t);
-  g.gain.setValueAtTime(vol || 0.12, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + (dur || 0.12));
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g).connect(ac.destination);
-  o.start(t); o.stop(t + (dur || 0.12));
+  o.start(t); o.stop(t + dur);
+}
+const tune = (notes, gap, dur, type, vol) => notes.forEach((f, i) => setTimeout(() => beep(f, dur, type, vol), i * gap));
+const sfxEat = () => tune([660, 990], 50, 0.09, 'triangle', 0.13);
+const sfxWater = () => tune([440, 660, 880], 70, 0.12, 'sine', 0.13);
+const sfxTurn = () => beep(320, 0.04, 'square', 0.05);
+const sfxDie = () => tune([220, 140], 120, 0.25, 'sawtooth', 0.14);
+const sfxRecord = () => tune([523, 659, 784, 1047], 90, 0.14, 'triangle', 0.14);
+const sfxLevel = () => tune([523, 659, 784, 1047, 1319], 100, 0.16, 'triangle', 0.15);
+function haptic(kind) {
+  const h = tg && tg.HapticFeedback;
+  if (!h) return;
+  if (kind === 'light') { if (h.impactOccurred) h.impactOccurred('light'); }
+  else if (h.notificationOccurred) h.notificationOccurred(kind);
 }
 
-function sfxEat() {
-  beep(660, 0.08, 'triangle', 0.14);
-  setTimeout(() => beep(990, 0.1, 'triangle', 0.12), 50);
-}
-function sfxTurn() {
-  beep(320, 0.04, 'square', 0.05);
-}
-function sfxDie() {
-  beep(220, 0.18, 'sawtooth', 0.14);
-  setTimeout(() => beep(140, 0.3, 'sawtooth', 0.14), 120);
-}
-function sfxRecord() {
-  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.14, 'triangle', 0.14), i * 90));
+const idxOf = (x, y) => y * COLS + x;
+const rnd = n => Math.floor(Math.random() * n);
+
+function genWalls(lvl) {
+  walls = new Set();
+  const W = COLS, H = ROWS;
+  const add = (x, y) => { if (x > 0 && x < W - 1 && y > 0 && y < H - 1) walls.add(idxOf(x, y)); };
+  if (lvl === 1) {
+    const n = 6 + rnd(4);
+    for (let i = 0; i < n; i++) add(2 + rnd(W - 4), 2 + rnd(H - 4));
+  } else if (lvl === 2 || lvl === 3) {
+    const bars = 2 + rnd(2);
+    for (let b = 0; b < bars; b++) {
+      const a = 3 + rnd(W - 6), s = 2 + rnd(W - 6), len = 3 + rnd(4);
+      for (let k = s; k < Math.min(W - 1, s + len); k++) lvl === 2 ? add(a, k) : add(k, a);
+    }
+  } else if (lvl === 4) {
+    for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++)
+      if ((x + y) % 4 === 0 && Math.random() < 0.5) add(x, y);
+  } else {
+    for (let i = 0; i < 14; i++) add(2 + rnd(W - 4), 2 + rnd(H - 4));
+    for (let a = 0; a < 8; a++) add(Math.round(8 + Math.cos(a / 4 * Math.PI) * 3), Math.round(8 + Math.sin(a / 4 * Math.PI) * 3));
+  }
 }
 
-function reset() {
-  snake = [{x:8,y:8},{x:7,y:8},{x:6,y:8}];
-  dir = {x:1,y:0}; nextDir = {x:1,y:0};
-  score = 0; speed = 140; lastTick = 0;
-  particles = []; floaters = [];
-  placeFood();
-  updateHud();
+// Ставит змейку без разрывов: голова в центре, хвост уходит влево и вниз «зигзагом».
+// Блоки под змейкой и на 5 клеток впереди убираются.
+function spawnSnake(len) {
+  const body = [];
+  let x = 8, y = 8, step = -1;
+  while (body.length < len && y < ROWS) {
+    body.push({x, y});
+    if (x + step < 0 || x + step >= COLS) { y++; step = -step; }
+    else x += step;
+  }
+  body.forEach(c => walls.delete(idxOf(c.x, c.y)));
+  for (let k = 1; k <= 5; k++) walls.delete(idxOf(8 + k, 8));
+  snake = body;
+  dir = {x:1, y:0}; nextDir = {x:1, y:0};
 }
 
-function placeFood() {
+const same = (a, c) => a && a.x === c.x && a.y === c.y;
+function findFreeCell() {
   const free = [];
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-    if (!snake.some(s => s.x === x && s.y === y)) free.push({x,y});
+    const c = {x, y};
+    if (!walls.has(idxOf(x, y)) && !snake.some(s => same(s, c)) && !same(food, c) && !same(water, c)) free.push(c);
   }
-  food = free[Math.floor(Math.random() * free.length)] || {x:0,y:0};
+  return free.length ? free[rnd(free.length)] : null;
 }
+function placeFood() { food = findFreeCell() || {x:0, y:0}; }
+function placeWater() {
+  if (water) return;
+  if (waterCooldown > 0) { waterCooldown--; return; }
+  if (Math.random() <= 0.25) water = findFreeCell();
+}
+// миллисекунд на один шаг: чем больше, тем медленнее
+const speedForLevel = lvl => [220, 185, 155, 130, 105][lvl - 1];
 
+function reset() {
+  score = 0; level = 1; speed = speedForLevel(1); lastTick = 0;
+  recordToBeat = best; recordShown = false;
+  particles = []; floaters = [];
+  food = null; water = null; waterCooldown = 0; levelPaused = false;
+  genWalls(level);
+  spawnSnake(3);
+  placeFood(); placeWater();
+  updateHud();
+}
 function updateHud() {
   $('score').textContent = score;
   $('best').textContent = best;
+  $('lvl').textContent = level;
+}
+function toast(text) {
+  const t = $('toast');
+  t.textContent = text;
+  t.classList.remove('show');
+  void t.offsetWidth;
+  t.classList.add('show');
+}
+// Фанфары один раз за игру, и только если было что побивать.
+function checkRecord() {
+  if (score <= best) return;
+  best = score;
+  try { localStorage.setItem('zamaSnake', best); } catch (e) {}
+  if (!recordShown && recordToBeat > 0) { recordShown = true; sfxRecord(); confetti(); toast('Новый рекорд!'); }
+}
+function reward(cell, points, color) {
+  score += points;
+  burst(cell.x, cell.y, color);
+  floaters.push({ x: (cell.x + 0.5) * CELL, y: (cell.y + 0.5) * CELL, text: '+' + points, life: 1, color });
+  haptic('light');
 }
 
 function step() {
+  if (levelPaused) return;
   dir = nextDir;
-  const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-  if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) return die();
-  if (snake.some((s, i) => i < snake.length - 1 && s.x === head.x && s.y === head.y)) return die();
+  const head = { x: (snake[0].x + dir.x + COLS) % COLS, y: (snake[0].y + dir.y + ROWS) % ROWS };
+  if (walls.has(idxOf(head.x, head.y))) return die();
+  if (snake.some((s, i) => i < snake.length - 1 && same(s, head))) return die();
   snake.unshift(head);
-  if (head.x === food.x && head.y === food.y) {
-    score += 10;
-    speed = Math.max(55, speed - 4);
-    burst(food.x, food.y);
-    floaters.push({ x: (food.x + 0.5) * CELL, y: (food.y + 0.5) * CELL, text: '+10', life: 1 });
-    sfxEat();
-    if (tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred) tg.HapticFeedback.impactOccurred('light');
-    const wasBest = score > best;
-    if (wasBest) {
-      best = score;
-      try { localStorage.setItem('zamaSnake', best); } catch (e) {}
-      sfxRecord();
-      confetti();
-    }
-    placeFood();
-  } else {
-    snake.pop();
+  let grew = false;
+  if (same(food, head)) {
+    reward(food, 10, '#ffd977'); sfxEat(); checkRecord();
+    placeFood(); placeWater();
+  } else if (same(water, head)) {
+    reward(water, 30, '#8fd0ff'); sfxWater(); checkRecord();
+    // вода даёт +1 кубик
+    snake.push({ ...snake[snake.length - 1] });
+    grew = true; water = null; waterCooldown = 8;
+  }
+  if (!grew) snake.pop();
+
+  const newLevel = Math.min(MAX_LEVEL, 1 + Math.floor(score / LEVEL_STEP));
+  if (newLevel > level) {
+    level = newLevel;
+    speed = speedForLevel(level);
+    genWalls(level);
+    food = null; water = null; waterCooldown = 0;
+    spawnSnake(snake.length);
+    placeFood(); placeWater();
+    sfxLevel(); haptic('success');
+    levelPaused = true;
+    $('lvTitle').textContent = 'Уровень ' + level;
+    $('lvText').innerHTML = 'Новая карта. Скорость выросла.<br>Длина змейки сохранена: <b>' + snake.length + '</b>';
+    $('lvContinue').textContent = 'Продолжить';
+    $('levelOverlay').style.display = 'flex';
   }
   updateHud();
 }
 
-function burst(gx, gy) {
-  const cx = (gx + 0.5) * CELL, cy = (gy + 0.5) * CELL;
-  for (let i = 0; i < 14; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const sp = 0.6 + Math.random() * 1.8;
-    particles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color: i % 2 ? '#7dffb0' : '#ffd977' });
-  }
-}
-
-function confetti() {
-  for (let i = 0; i < 30; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const sp = 1 + Math.random() * 3;
-    particles.push({
-      x: COLS * CELL / 2, y: ROWS * CELL / 2,
-      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-      life: 1.4, color: ['#7dffb0','#ffd977','#8fd0ff','#ff9ad0'][i % 4]
-    });
-  }
-}
-
 function die() {
-  running = false;
-  paused = false;
-  sfxDie();
-  if (tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred) tg.HapticFeedback.notificationOccurred('error');
-  $('ovTitle').textContent = 'Игра окончена';
-  $('ovText').innerHTML = 'Очки: <b>' + score + '</b><br>Рекорд: ' + best + '<br>Длина: ' + snake.length;
-  $('play').textContent = 'Ещё раз';
-  $('overlay').style.display = 'flex';
+  running = false; paused = false; levelPaused = false;
+  sfxDie(); haptic('error');
+  $('lvTitle').textContent = 'Игра окончена';
+  $('lvText').innerHTML = 'Очки: <b>' + score + '</b> · Уровень: <b>' + level + '</b><br>Рекорд: ' + best + '<br>Длина: ' + snake.length;
+  $('lvContinue').textContent = 'Ещё раз';
+  $('levelOverlay').style.display = 'flex';
 }
 
-function draw() {
-  const W = COLS * CELL;
-  ctx.clearRect(0, 0, W, W);
-
-  ctx.strokeStyle = 'rgba(120,255,200,.06)';
-  ctx.lineWidth = 1;
-  for (let i = 1; i < COLS; i++) {
-    ctx.beginPath(); ctx.moveTo(i * CELL, 0); ctx.lineTo(i * CELL, W); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, i * CELL); ctx.lineTo(W, i * CELL); ctx.stroke();
-  }
-
-  const fx = (food.x + 0.5) * CELL, fy = (food.y + 0.5) * CELL;
-  const pulse = 1 + Math.sin(performance.now() / 200) * 0.15;
-  ctx.save();
-  ctx.shadowColor = '#ffd977'; ctx.shadowBlur = 18;
-  ctx.fillStyle = '#ffd977';
-  ctx.beginPath(); ctx.arc(fx, fy, CELL * 0.32 * pulse, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
-  ctx.fillStyle = '#fff8e0';
-  ctx.beginPath(); ctx.arc(fx, fy, CELL * 0.14, 0, Math.PI * 2); ctx.fill();
-
-  for (let i = snake.length - 1; i >= 0; i--) {
-    const s = snake[i];
-    const x = s.x * CELL + CELL * 0.1, y = s.y * CELL + CELL * 0.1, sz = CELL * 0.8;
-    const t = i / Math.max(snake.length - 1, 1);
-    const r = Math.round(125 - t * 40), g = Math.round(255 - t * 60), b = Math.round(176 - t * 40);
-    ctx.save();
-    if (i === 0) { ctx.shadowColor = '#7dffb0'; ctx.shadowBlur = 20; }
-    ctx.fillStyle = `rgb(${r},${g},${b})`;
-    roundRect(x, y, sz, sz, CELL * 0.22);
-    ctx.fill();
-    ctx.restore();
-    if (i === 0) {
-      ctx.fillStyle = '#062018';
-      const ex = (dir.x + 1) * sz * 0.12, ey = (dir.y + 1) * sz * 0.12;
-      ctx.beginPath(); ctx.arc(x + sz * 0.35 + ex, y + sz * 0.35 + ey, sz * 0.09, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(x + sz * 0.65 + ex, y + sz * 0.35 + ey, sz * 0.09, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
-    p.x += p.vx; p.y += p.vy; p.vx *= 0.94; p.vy *= 0.94; p.life -= 0.035;
-    if (p.life <= 0) { particles.splice(i, 1); continue; }
-    ctx.globalAlpha = Math.max(0, p.life);
-    ctx.fillStyle = p.color;
-    ctx.beginPath(); ctx.arc(p.x, p.y, 3 * p.life + 1, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 1;
-  }
-
-  for (let i = floaters.length - 1; i >= 0; i--) {
-    const f = floaters[i];
-    f.y -= 0.6; f.life -= 0.025;
-    if (f.life <= 0) { floaters.splice(i, 1); continue; }
-    ctx.globalAlpha = Math.max(0, f.life);
-    ctx.fillStyle = '#ffd977';
-    ctx.font = 'bold ' + Math.round(CELL * 0.6) + 'px system-ui,sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(f.text, f.x, f.y);
-    ctx.globalAlpha = 1;
-  }
+function addParticle(x, y, speedMin, spread, life, color) {
+  const a = Math.random() * Math.PI * 2, sp = speedMin + Math.random() * spread;
+  particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life, color });
 }
+function burst(gx, gy, color) {
+  for (let i = 0; i < 14; i++) addParticle((gx + 0.5) * CELL, (gy + 0.5) * CELL, 0.6, 1.8, 1, color);
+}
+function confetti() {
+  for (let i = 0; i < 30; i++) addParticle(COLS * CELL / 2, ROWS * CELL / 2, 1, 3, 1.4, ['#7dffb0','#ffd977','#8fd0ff','#ff9ad0'][i % 4]);
+}
+
+const WALL_STYLES = {
+  1: { base:'#2a3b3a', edge:'#5f8a82', hi:'rgba(180,240,220,.16)', pattern:'none' },
+  2: { base:'#26344a', edge:'#5a86c0', hi:'rgba(160,210,255,.18)', pattern:'v' },
+  3: { base:'#4a3f28', edge:'#c0a05a', hi:'rgba(255,230,160,.18)', pattern:'h' },
+  4: { base:'#3a2a4a', edge:'#9a6ad0', hi:'rgba(220,180,255,.18)', pattern:'check' },
+  5: { base:'#4a2a2a', edge:'#d06a6a', hi:'rgba(255,190,190,.18)', pattern:'diamond' }
+};
 
 function roundRect(x, y, w, h, r) {
   ctx.beginPath();
@@ -284,43 +284,137 @@ function roundRect(x, y, w, h, r) {
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
 }
+function box(x, y, w, h, r, fill) { ctx.fillStyle = fill; roundRect(x, y, w, h, r); ctx.fill(); }
+function line(...p) {
+  ctx.beginPath(); ctx.moveTo(p[0], p[1]);
+  for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
+  ctx.stroke();
+}
+
+function drawWall(x, y, lvl) {
+  const st = WALL_STYLES[lvl] || WALL_STYLES[1];
+  const pad = CELL * 0.06, w = CELL - pad * 2, rx = x + pad, ry = y + pad, r = CELL * 0.2;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+  box(rx, ry, w, w, r, st.base);
+  ctx.restore();
+  box(rx + w * 0.08, ry + w * 0.08, w * 0.84, w * 0.28, CELL * 0.12, st.hi);
+
+  ctx.save();
+  roundRect(rx, ry, w, w, r);
+  ctx.clip();
+  ctx.strokeStyle = st.edge;
+  ctx.lineWidth = Math.max(1, CELL * 0.06);
+  ctx.globalAlpha = 0.55;
+  if (st.pattern === 'v') for (let k = 1; k < 3; k++) line(rx + w * k / 3, ry, rx + w * k / 3, ry + w);
+  else if (st.pattern === 'h') for (let k = 1; k < 3; k++) line(rx, ry + w * k / 3, rx + w, ry + w * k / 3);
+  else if (st.pattern === 'check') {
+    ctx.fillStyle = st.edge; ctx.globalAlpha = 0.25;
+    ctx.fillRect(rx, ry, w / 2, w / 2);
+    ctx.fillRect(rx + w / 2, ry + w / 2, w / 2, w / 2);
+  } else if (st.pattern === 'diamond') {
+    const m = w / 2, a = w * 0.15, b = w * 0.85;
+    line(rx + m, ry + a, rx + b, ry + m, rx + m, ry + b, rx + a, ry + m, rx + m, ry + a);
+  }
+  ctx.restore();
+
+  ctx.strokeStyle = st.edge;
+  ctx.lineWidth = Math.max(1.5, CELL * 0.05);
+  ctx.globalAlpha = 0.85;
+  roundRect(rx, ry, w, w, r);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  const grad = ctx.createLinearGradient(0, ry + w * 0.6, 0, ry + w);
+  grad.addColorStop(0, 'rgba(0,0,0,0)');
+  grad.addColorStop(1, 'rgba(0,0,0,.35)');
+  box(rx, ry, w, w, r, grad);
+}
+
+function oval(x, y, rx, ry, fill) {
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0.4, 0, Math.PI * 2); ctx.fill();
+}
+
+function draw() {
+  const W = COLS * CELL;
+  ctx.clearRect(0, 0, W, W);
+  ctx.strokeStyle = 'rgba(120,255,200,.05)';
+  ctx.lineWidth = 1;
+  for (let i = 1; i < COLS; i++) { line(i * CELL, 0, i * CELL, W); line(0, i * CELL, W, i * CELL); }
+  walls.forEach(i => drawWall((i % COLS) * CELL, Math.floor(i / COLS) * CELL, level));
+
+  const fx = (food.x + 0.5) * CELL, fy = (food.y + 0.5) * CELL;
+  const pulse = 1 + Math.sin(performance.now() / 200) * 0.12;
+  ctx.save();
+  ctx.shadowColor = '#c98a4a'; ctx.shadowBlur = 16;
+  oval(fx, fy, CELL * 0.28 * pulse, CELL * 0.36 * pulse, '#a8652a');
+  oval(fx - CELL * 0.08, fy - CELL * 0.1, CELL * 0.1, CELL * 0.14, '#e0a05a');
+  ctx.restore();
+
+  if (water) {
+    const wx = (water.x + 0.5) * CELL, wy = (water.y + 0.5) * CELL;
+    ctx.save();
+    ctx.shadowColor = '#8fd0ff'; ctx.shadowBlur = 18;
+    box(wx - CELL * 0.22, wy - CELL * 0.36, CELL * 0.44, CELL * 0.72, CELL * 0.1, 'rgba(140,220,255,.9)');
+    box(wx - CELL * 0.14, wy - CELL * 0.46, CELL * 0.28, CELL * 0.16, CELL * 0.05, 'rgba(60,120,180,.9)');
+    box(wx - CELL * 0.12, wy - CELL * 0.28, CELL * 0.08, CELL * 0.5, CELL * 0.04, 'rgba(255,255,255,.55)');
+    ctx.restore();
+  }
+
+  for (let i = snake.length - 1; i >= 0; i--) {
+    const s = snake[i], t = i / Math.max(snake.length - 1, 1);
+    ctx.save();
+    if (i === 0) { ctx.shadowColor = '#7dffb0'; ctx.shadowBlur = 20; }
+    box(s.x * CELL + CELL * 0.1, s.y * CELL + CELL * 0.1, CELL * 0.8, CELL * 0.8, CELL * 0.22,
+      `rgb(${Math.round(125 - t * 40)},${Math.round(255 - t * 60)},${Math.round(176 - t * 40)})`);
+    ctx.restore();
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy; p.vx *= 0.94; p.vy *= 0.94; p.life -= 0.035;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    ctx.globalAlpha = Math.min(1, p.life);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 3 * p.life + 1, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  for (let i = floaters.length - 1; i >= 0; i--) {
+    const f = floaters[i];
+    f.y -= 0.6; f.life -= 0.025;
+    if (f.life <= 0) { floaters.splice(i, 1); continue; }
+    ctx.globalAlpha = f.life;
+    ctx.fillStyle = f.color;
+    ctx.font = 'bold ' + Math.round(CELL * 0.6) + 'px system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(f.text, f.x, f.y);
+    ctx.globalAlpha = 1;
+  }
+}
 
 function loop(now) {
-  if (!running || paused) { draw(); raf = requestAnimationFrame(loop); return; }
-  if (now - lastTick >= speed) {
-    lastTick = now;
-    step();
-  }
+  if (running && !paused && !levelPaused && now - lastTick >= speed) { lastTick = now; step(); }
   draw();
   raf = requestAnimationFrame(loop);
 }
-
 function turn(nx, ny) {
-  if (nx === -dir.x && ny === -dir.y) return;
-  if (nx === nextDir.x && ny === nextDir.y) return;
+  if (levelPaused || (nx === -dir.x && ny === -dir.y) || (nx === nextDir.x && ny === nextDir.y)) return;
   nextDir = {x:nx, y:ny};
   sfxTurn();
 }
-
+const KEYS = { ArrowUp:[0,-1], w:[0,-1], ArrowDown:[0,1], s:[0,1], ArrowLeft:[-1,0], a:[-1,0], ArrowRight:[1,0], d:[1,0] };
 window.addEventListener('keydown', e => {
-  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
-  if (e.key === 'ArrowUp' || e.key === 'w') turn(0, -1);
-  else if (e.key === 'ArrowDown' || e.key === 's') turn(0, 1);
-  else if (e.key === 'ArrowLeft' || e.key === 'a') turn(-1, 0);
-  else if (e.key === 'ArrowRight' || e.key === 'd') turn(1, 0);
+  if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault();
+  if (levelPaused) { if (e.key === 'Enter' || e.key === ' ') $('lvContinue').click(); return; }
+  if (KEYS[e.key]) turn(...KEYS[e.key]);
   else if (e.key === ' ') { if (!running) startGame(); else togglePause(); }
   else if (e.key === 'p' || e.key === 'P') togglePause();
 });
 
 let touchStart = null;
-boardEl.addEventListener('touchstart', e => {
-  const t = e.touches[0];
-  touchStart = { x: t.clientX, y: t.clientY };
-}, { passive: true });
+boardEl.addEventListener('touchstart', e => { const t = e.touches[0]; touchStart = { x: t.clientX, y: t.clientY }; }, { passive: true });
 boardEl.addEventListener('touchend', e => {
-  if (!touchStart) return;
-  const t = e.changedTouches[0];
-  const dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y;
+  if (!touchStart || levelPaused) return;
+  const t = e.changedTouches[0], dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y;
   if (Math.hypot(dx, dy) < 24) return;
   if (Math.abs(dx) > Math.abs(dy)) turn(dx > 0 ? 1 : -1, 0);
   else turn(0, dy > 0 ? 1 : -1);
@@ -329,27 +423,33 @@ boardEl.addEventListener('touchend', e => {
 boardEl.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
 
 function togglePause() {
-  if (!running) return;
+  if (!running || levelPaused) return;
   paused = !paused;
   $('pauseBtn').textContent = paused ? '▶' : '⏸';
-  $('info').textContent = paused ? 'Пауза. Нажми ▶ чтобы продолжить.' : 'Свайп или стрелки — поворот. Ешь точки, не врезайся.';
+  $('info').textContent = paused ? 'Пауза. Нажми ▶ чтобы продолжить.' : HINT;
 }
-
+function continueLevel() {
+  levelPaused = false;
+  $('levelOverlay').style.display = 'none';
+  lastTick = performance.now();
+  $('info').textContent = 'Уровень ' + level + '. Удачи!';
+}
 function startGame() {
   initAudio();
   resize();
   reset();
-  running = true;
-  paused = false;
+  running = true; paused = false;
   $('pauseBtn').textContent = '⏸';
   $('overlay').style.display = 'none';
-  $('info').textContent = 'Свайп или стрелки — поворот. Ешь точки, не врезайся.';
+  $('levelOverlay').style.display = 'none';
+  $('info').textContent = HINT;
   lastTick = performance.now();
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(loop);
 }
 
 $('play').onclick = startGame;
+$('lvContinue').onclick = () => { if (running) continueLevel(); else startGame(); };
 $('mute').onclick = () => {
   muted = !muted;
   $('mute').textContent = muted ? '🔇' : '🔊';
@@ -357,10 +457,15 @@ $('mute').onclick = () => {
 };
 $('pauseBtn').onclick = togglePause;
 
+// автопауза, когда игру свернули; продолжает только сам игрок
+function autoPause() { if (!paused) togglePause(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); });
+window.addEventListener('blur', autoPause);
+if (tg && tg.onEvent) tg.onEvent('deactivated', autoPause);
+
 resize();
 reset();
 draw();
-$('overlay').style.display = 'flex';
 </script>
 </body>
 </html>
