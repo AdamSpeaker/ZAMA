@@ -300,7 +300,7 @@ function step() {
   snake.unshift(head);
   let grew = false;
   if (same(food, head)) {
-    reward(food, 10, FRUIT); sfxEat(); checkRecord();
+    reward(food, 10, '#ffd36e'); sfxEat(); checkRecord();
     if (++dates % 10 === 0) quizDue = true;
     placeFood(); placeWater();
   } else if (same(water, head)) {
@@ -381,8 +381,11 @@ function line(...p) {
 
 function drawWall(x, y) {
   const p = CELL * 0.07, w = CELL - p * 2, r = CELL * 0.24;
-  box(x + p, y + p + CELL * 0.06, w, w, r, 'rgba(0,0,0,.28)');
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.6)';
+  ctx.shadowBlur = CELL * 1.1; ctx.shadowOffsetY = CELL * 0.5;
   box(x + p, y + p, w, w, r, PAL[4]);
+  ctx.restore();
   box(x + p, y + p + w * 0.16, w, w * 0.84, r, PAL[3]);
 }
 
@@ -406,9 +409,12 @@ function draw() {
   const fx = (food.x + 0.5) * CELL, fy = (food.y + 0.5) * CELL;
   const pulse = 1 + Math.sin(performance.now() / 200) * 0.12;
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 4;
-  oval(fx, fy, CELL * 0.28 * pulse, CELL * 0.36 * pulse, FRUIT);
-  oval(fx - CELL * 0.08, fy - CELL * 0.1, CELL * 0.1, CELL * 0.14, blend(FRUIT, '#ffffff', 0.5));
+  ctx.shadowColor = 'rgba(255,190,74,.7)'; ctx.shadowBlur = 12;
+  const g = ctx.createRadialGradient(fx - CELL * 0.1, fy - CELL * 0.12, 1, fx, fy, CELL * 0.42);
+  g.addColorStop(0, '#ffe58a'); g.addColorStop(1, '#f08a1c');
+  oval(fx, fy, CELL * 0.28, CELL * 0.38, g);
+  ctx.shadowBlur = 0;
+  oval(fx - CELL * 0.08, fy - CELL * 0.12, CELL * 0.08, CELL * 0.13, 'rgba(255,240,190,.75)');
   ctx.restore();
 
   if (water) {
